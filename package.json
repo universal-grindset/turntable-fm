@@ -36,7 +36,7 @@
     "@tanstack/react-router-ssr-query": "latest",
     "@tanstack/react-start": "latest",
     "@tanstack/react-store": "latest",
-    "@tanstack/router-plugin": "^1.132.0",
+    "@tanstack/router-plugin": "^1.170.3",
     "@tanstack/store": "latest",
     "highlight.js": "^11.11.1",
     "lucide-react": "^0.577.0",

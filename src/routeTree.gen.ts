@@ -10,22 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as RRoomIdRouteImport } from './routes/r.$roomId'
 import { Route as ApiAidjRouteImport } from './routes/api/aidj'
+import { Route as RRoomIdRouteImport } from './routes/r.$roomId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RRoomIdRoute = RRoomIdRouteImport.update({
-  id: '/r/$roomId',
-  path: '/r/$roomId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAidjRoute = ApiAidjRouteImport.update({
   id: '/api/aidj',
   path: '/api/aidj',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RRoomIdRoute = RRoomIdRouteImport.update({
+  id: '/r/$roomId',
+  path: '/r/$roomId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -68,18 +68,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/r/$roomId': {
-      id: '/r/$roomId'
-      path: '/r/$roomId'
-      fullPath: '/r/$roomId'
-      preLoaderRoute: typeof RRoomIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/aidj': {
       id: '/api/aidj'
       path: '/api/aidj'
       fullPath: '/api/aidj'
       preLoaderRoute: typeof ApiAidjRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/r/$roomId': {
+      id: '/r/$roomId'
+      path: '/r/$roomId'
+      fullPath: '/r/$roomId'
+      preLoaderRoute: typeof RRoomIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
