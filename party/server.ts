@@ -1,4 +1,3 @@
-/// <reference types="@cloudflare/workers-types" />
 import type * as Party from "partykit/server";
 
 // === Types kept in lockstep with src/lib/store.ts ===
