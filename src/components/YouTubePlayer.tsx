@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@tanstack/react-store";
 import { roomStore, advance } from "../lib/store";
 
@@ -29,18 +29,28 @@ function loadYTApi(): Promise<void> {
 
 export function YouTubePlayer() {
   const trackId = useStore(roomStore, (s) => s.currentTrack?.videoId ?? null);
+  return trackId ? <ActivePlayer trackId={trackId} /> : null;
+}
+
+type Player = {
+  loadVideoById: (track: { videoId: string; startSeconds: number }) => void;
+  setVolume: (volume: number) => void;
+  destroy: () => void;
+};
+
+function ActivePlayer({ trackId }: { trackId: string }) {
   const startedAt = useStore(roomStore, (s) => s.trackStartedAt);
   const volume = useStore(roomStore, (s) => s.volume);
-  const playerRef = useRef<any>(null);
+  const [player, setPlayer] = useState<Player | null>(null);
   const elRef = useRef<HTMLDivElement | null>(null);
   const advanceTimer = useRef<number | null>(null);
 
   useEffect(() => {
+    let instance: Player | undefined;
     let cancelled = false;
     loadYTApi().then(() => {
       if (cancelled || !elRef.current) return;
-      if (playerRef.current) return;
-      playerRef.current = new window.YT.Player(elRef.current, {
+      instance = new window.YT.Player(elRef.current, {
         height: "1",
         width: "1",
         playerVars: {
@@ -53,7 +63,7 @@ export function YouTubePlayer() {
         },
         events: {
           onReady: () => {
-            playerRef.current.setVolume(volume);
+            if (!cancelled && instance) setPlayer(instance);
           },
           onStateChange: (e: any) => {
             // 0 = ended
@@ -72,31 +82,26 @@ export function YouTubePlayer() {
     });
     return () => {
       cancelled = true;
+      if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+      instance?.destroy();
     };
   }, []);
 
   useEffect(() => {
-    const p = playerRef.current;
-    if (!p || !p.loadVideoById) return;
-    if (!trackId) {
-      try { p.stopVideo?.(); } catch {}
-      return;
-    }
+    if (!player) return;
     try {
-      p.loadVideoById({ videoId: trackId, startSeconds: 0 });
+      player.loadVideoById({ videoId: trackId, startSeconds: 0 });
     } catch (e) {
       console.warn("yt load failed:", e);
     }
-  }, [trackId, startedAt]);
+  }, [player, trackId, startedAt]);
 
   useEffect(() => {
-    const p = playerRef.current;
-    if (!p || !p.setVolume) return;
-    try { p.setVolume(volume); } catch {}
-  }, [volume]);
+    player?.setVolume(volume);
+  }, [player, volume]);
 
   return (
-    <div className="absolute -left-[9999px] -top-[9999px] h-1 w-1 overflow-hidden">
+    <div inert className="absolute -left-[9999px] -top-[9999px] h-1 w-1 overflow-hidden">
       <div ref={elRef} />
     </div>
   );

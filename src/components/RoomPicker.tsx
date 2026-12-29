@@ -32,6 +32,7 @@ export function RoomPicker({ currentRoomId }: Props) {
                 rooms
               </div>
               <button
+                aria-label="Close room list"
                 onClick={() => setOpen(false)}
                 className="rounded p-1 text-white/60 hover:bg-white/10"
               >

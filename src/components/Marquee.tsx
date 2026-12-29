@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@tanstack/react-store";
 import { roomStore, vote, advance } from "../lib/store";
 import { fmtTime } from "../lib/utils";
@@ -77,7 +77,8 @@ export function Marquee({ accent = "#ff5f1f" }: Props = {}) {
               : "bg-black/40 text-white/70 hover:bg-white/10"
           }`}
           title="lame"
-          aria-label="vote lame"
+          aria-label={`Vote lame, ${lames} total`}
+          aria-pressed={myVote === "lame"}
         >
           <ThumbsDown size={16} />
           <span className="tabular-nums text-xs">{lames}</span>
@@ -90,7 +91,8 @@ export function Marquee({ accent = "#ff5f1f" }: Props = {}) {
               : "bg-black/40 text-white/70 hover:bg-white/10"
           }`}
           title="awesome"
-          aria-label="vote awesome"
+          aria-label={`Vote awesome, ${awesomes} total`}
+          aria-pressed={myVote === "awesome"}
         >
           <Heart size={16} fill={myVote === "awesome" ? "currentColor" : "none"} />
           <span className="tabular-nums text-xs">{awesomes}</span>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { User } from "../lib/store";
-import { cn } from "../lib/utils";
+import { avatarSrc, cn } from "../lib/utils";
 
 type Props = {
   user: User;
@@ -40,7 +40,7 @@ export function Avatar({
         >
           {isImage && !imgFailed ? (
             <img
-              src={user.avatar}
+              src={avatarSrc(user.avatar)}
               alt={user.name}
               className="h-full w-full object-cover"
               style={{ imageRendering: "pixelated" }}
@@ -90,7 +90,7 @@ export function Avatar({
         />
         {isImage && !imgFailed ? (
           <img
-            src={user.avatar}
+            src={avatarSrc(user.avatar)}
             alt={user.name}
             className={cn(
               "h-full w-full object-contain",
@@ -116,7 +116,7 @@ export function Avatar({
         <div
           className={cn(
             "max-w-[88px] truncate rounded px-1 text-center text-[10px] font-semibold",
-            active ? "bg-accent text-white" : "bg-black/60 text-white/90"
+            active ? "bg-accent text-black" : "bg-black/60 text-white/90"
           )}
         >
           {user.name}

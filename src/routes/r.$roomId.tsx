@@ -15,7 +15,26 @@ import { findRoom } from "../lib/rooms";
 
 const PARTY_HOST = (import.meta as any).env?.VITE_PARTY_HOST as string | undefined;
 
-export const Route = createFileRoute("/r/$roomId")({ component: Room });
+export const Route = createFileRoute("/r/$roomId")({
+  component: Room,
+  head: ({ params }) => {
+    const room = findRoom(params.roomId);
+    return {
+      meta: [
+        { title: `${room.name} | turntable.fm — reborn` },
+        {
+          name: "description",
+          content: `Join ${room.name} for ${room.tagline}. Take a DJ slot, queue music, vote on tracks and chat with other listeners on turntable.fm.`,
+        },
+      ],
+      links: [
+        { rel: "canonical", href: `https://turntable-fm.vercel.app/r/${room.id}` },
+        { rel: "preload", as: "image", href: room.background, media: "(width >= 64rem)" },
+        { rel: "preload", as: "image", href: room.backgroundPortrait ?? room.background, media: "(width < 64rem)" },
+      ],
+    };
+  },
+});
 
 function Room() {
   const { roomId } = Route.useParams();

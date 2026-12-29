@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useStore } from "@tanstack/react-store";
 import { roomStore, joinAsDj, leaveDj } from "../lib/store";
 import { Avatar } from "./Avatar";
-import { cn } from "../lib/utils";
 
 type Props = {
   backgroundUrl?: string;
@@ -17,11 +16,11 @@ const STAGE_Y_PORTRAIT = 30;
 const CROWD_Y_PORTRAIT = 75;
 
 // 5 stage slot positions as percentages of the room background.
-// Tuned to align with the pixel-art turntable decks in /img/room.png.
+// Tuned to align with the pixel-art turntable decks in /img/room.webp.
 const STAGE_X = [18, 33, 48, 63, 78];
 const STAGE_Y = 48;
 
-export function RoomStage({ backgroundUrl = "/img/room.png", portrait = false }: Props) {
+export function RoomStage({ backgroundUrl = "/img/room.webp", portrait = false }: Props) {
   const stageX = portrait ? STAGE_X_PORTRAIT : STAGE_X;
   const stageY = portrait ? STAGE_Y_PORTRAIT : STAGE_Y;
   const crowdY = portrait ? CROWD_Y_PORTRAIT : 78;

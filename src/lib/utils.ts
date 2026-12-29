@@ -31,4 +31,9 @@ export const AVATAR_IMAGES = [
   "/img/av-shark.png",
 ] as const;
 
+// Keep stored and shared avatar IDs stable, including those sent by PartyKit.
+export function avatarSrc(avatar: string) {
+  return AVATAR_IMAGES.some((src) => src === avatar) ? avatar.replace(".png", ".webp") : avatar;
+}
+
 export const EMOJI_FALLBACKS = ["🦄", "🤖", "🐼", "🥷", "🦊", "👽", "🐱", "🦈", "🐸", "🦉"];

@@ -52,7 +52,7 @@ export function Header({ room }: Props) {
         }}
       >
         <Star size={16} className="shrink-0 text-gold" fill="#fdd54f" />
-        <div className="truncate text-sm font-bold text-gold">{room.name}</div>
+        <h1 className="truncate text-sm font-bold text-gold">{room.name}</h1>
         <div className="ml-2 hidden text-[11px] uppercase tracking-widest text-white/40 sm:block">
           {room.tagline}
         </div>

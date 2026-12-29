@@ -62,6 +62,7 @@ export function Chat() {
 
       <div className="flex items-center gap-2 border-t border-white/10 p-2">
         <input
+          aria-label="Chat message"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
@@ -69,6 +70,7 @@ export function Chat() {
           className="flex-1 rounded-md bg-white/5 px-3 py-1.5 text-sm placeholder-white/30 outline-none ring-1 ring-white/10 focus:ring-accent/50"
         />
         <button
+          aria-label="Send message"
           onClick={send}
           className="rounded-md bg-accent/80 px-2 py-1.5 text-white hover:bg-accent"
         >

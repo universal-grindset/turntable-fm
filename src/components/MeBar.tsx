@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore } from "@tanstack/react-store";
 import { roomStore, setMyName, setMyAvatar, setVolume } from "../lib/store";
-import { AVATAR_IMAGES } from "../lib/utils";
+import { AVATAR_IMAGES, avatarSrc } from "../lib/utils";
 import { Volume2, VolumeX, Pencil, Check } from "lucide-react";
 
 export function MeBar() {
@@ -28,7 +28,7 @@ export function MeBar() {
         >
           {me.avatar.startsWith("/") ? (
             <img
-              src={me.avatar}
+              src={avatarSrc(me.avatar)}
               alt={me.name}
               className="h-full w-full object-cover"
               style={{ imageRendering: "pixelated" }}
@@ -49,7 +49,7 @@ export function MeBar() {
                 }}
                 className="h-12 w-12 overflow-hidden rounded-full ring-2 ring-white/10 hover:ring-accent/60"
               >
-                <img src={src} alt="" className="h-full w-full object-cover" />
+                <img src={avatarSrc(src)} alt={src.replace("/img/av-", "").replace(".png", "") + " avatar"} className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
@@ -59,6 +59,7 @@ export function MeBar() {
           {editing ? (
             <>
               <input
+                aria-label="Display name"
                 value={name}
                 autoFocus
                 onChange={(e) => setName(e.target.value)}
@@ -66,6 +67,7 @@ export function MeBar() {
                 className="w-32 rounded-md bg-white/5 px-2 py-1 text-sm outline-none ring-1 ring-white/20"
               />
               <button
+                aria-label="Save display name"
                 onClick={commitName}
                 className="rounded-md bg-accent/70 p-1 text-white"
               >
@@ -94,6 +96,7 @@ export function MeBar() {
 
       <div className="flex items-center gap-2">
         <button
+          aria-label={volume > 0 ? "Mute" : "Unmute"}
           onClick={() => setVolume(volume > 0 ? 0 : 70)}
           className="text-white/70 hover:text-white"
         >
