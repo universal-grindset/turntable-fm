@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useStore } from "@tanstack/react-store";
 import { useParams } from "@tanstack/react-router";
-import { roomStore, enqueue, removeFromQueue, type Track } from "../lib/store";
+import { roomStore, enqueue, removeFromQueue } from "../lib/store";
+import type { Track } from "../lib/store";
 import { getPool } from "../lib/track-pools";
 import { Plus, X, Music2, Sparkles, Loader2 } from "lucide-react";
 
@@ -51,7 +52,7 @@ export function MyQueue() {
   // Find the roomId from the URL params
   let roomId = "the-basement";
   try {
-    const p = useParams({ strict: false }) as { roomId?: string };
+    const p = useParams({ strict: false, shouldThrow: false });
     if (p?.roomId) roomId = p.roomId;
   } catch {
     /* not in a route context — leave default */

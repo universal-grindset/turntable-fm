@@ -1,11 +1,7 @@
 import PartySocket from "partysocket";
-import {
-  roomStore,
-  initialState,
-  setRemote,
-  type RoomState,
-  type Track,
-} from "./store";
+import { roomStore, initialState, setRemote } from "./store";
+import type { ChatMsg, RoomState, Track } from "./store";
+import { findUser } from "./find-user";
 
 const PARTY_HOST =
   (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_PARTY_HOST) ||
@@ -14,6 +10,7 @@ const PARTY_HOST =
 
 type ServerMsg =
   | { type: "state"; you: string; state: Omit<RoomState, "me" | "awesomesThisSpin" | "lamesThisSpin" | "awesomeBurstAt" | "volume"> }
+  | { type: "chat"; msg: ChatMsg }
   | { type: "awesomeBurst"; at: number };
 
 let socket: PartySocket | null = null;
@@ -64,9 +61,8 @@ export function connectParty(roomId: string) {
       roomStore.setState((cur) => {
         // Preserve `me` identity client-side
         let me = cur.me;
-        if (msg.you && s.users[msg.you]) {
-          me = s.users[msg.you];
-        }
+        const user = msg.you && findUser(s.users, msg.you);
+        if (user) me = user;
         return {
           ...cur,
           me,

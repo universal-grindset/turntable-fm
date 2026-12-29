@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { findUser } from "../lib/find-user";
 import { useStore } from "@tanstack/react-store";
 import { roomStore, pushChat } from "../lib/store";
 import { Send } from "lucide-react";
@@ -33,7 +34,7 @@ export function Chat() {
         className="scrollbar-thin flex-1 space-y-1 overflow-y-auto px-3 py-2"
       >
         {chat.map((m) => {
-          const u = users[m.userId];
+          const u = findUser(users, m.userId);
           if (m.kind === "system" || m.kind === "spin") {
             return (
               <div

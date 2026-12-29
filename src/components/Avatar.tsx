@@ -49,7 +49,7 @@ export function Avatar({
             />
           ) : (
             <div className="grid h-full w-full place-items-center font-bold text-white" style={{ fontSize: size * 0.5 }}>
-              {isImage ? user.name[0]?.toUpperCase() ?? "?" : user.avatar}
+              {isImage ? user.name.at(0)?.toUpperCase() ?? "?" : user.avatar}
             </div>
           )}
         </div>
@@ -108,7 +108,7 @@ export function Avatar({
             className="grid h-full w-full place-items-center rounded-lg font-bold text-white"
             style={{ background: user.color, fontSize: w * 0.4 }}
           >
-            {isImage ? user.name[0]?.toUpperCase() ?? "?" : user.avatar}
+            {isImage ? user.name.at(0)?.toUpperCase() ?? "?" : user.avatar}
           </div>
         )}
       </div>

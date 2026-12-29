@@ -1,3 +1,4 @@
+import { findUser } from "../src/lib/find-user";
 import type * as Party from "partykit/server";
 
 // === Types kept in lockstep with src/lib/store.ts ===
@@ -36,7 +37,7 @@ type ClientToServer =
   | { type: "setAvatar"; avatar: string }
   | { type: "joinDj" }
   | { type: "leaveDj" }
-  | { type: "enqueue"; track: Track }
+  | { type: "enqueue"; track: Omit<Track, "durationSec"> & { durationSec?: number | null } }
   | { type: "removeFromQueue"; index: number }
   | { type: "advance" }
   | { type: "vote"; v: "awesome" | "lame" }
@@ -135,7 +136,7 @@ export default class Room implements Party.Server {
       case "hello": {
         const me = msg.me;
         this.socketToUser.set(sender.id, me.id);
-        if (!this.state.users[me.id]) {
+        if (!findUser(this.state.users, me.id)) {
           this.state.users[me.id] = { ...me, points: 0 };
         } else {
           // refresh name/color/avatar from latest hello
@@ -154,7 +155,7 @@ export default class Room implements Party.Server {
       }
       case "rename": {
         const uid = this.socketToUser.get(sender.id);
-        if (!uid || !this.state.users[uid]) return;
+        if (!uid || !findUser(this.state.users, uid)) return;
         const name = msg.name.trim().slice(0, 32);
         if (!name) return;
         this.state.users[uid] = { ...this.state.users[uid], name };
@@ -162,7 +163,7 @@ export default class Room implements Party.Server {
       }
       case "setAvatar": {
         const uid = this.socketToUser.get(sender.id);
-        if (!uid || !this.state.users[uid]) return;
+        if (!uid || !findUser(this.state.users, uid)) return;
         this.state.users[uid] = { ...this.state.users[uid], avatar: msg.avatar };
         return this.broadcastState();
       }
@@ -173,7 +174,7 @@ export default class Room implements Party.Server {
         const idx = this.state.djs.findIndex((d) => d.userId === null);
         if (idx === -1) return;
         this.state.djs[idx] = { ...this.state.djs[idx], userId: uid };
-        this.systemChat(`${this.state.users[uid]?.name ?? "?"} stepped up to DJ`);
+        this.systemChat(`${findUser(this.state.users, uid)?.name ?? "?"} stepped up to DJ`);
         if (this.state.currentDj === null) this.advance();
         return this.broadcastState();
       }
@@ -270,7 +271,7 @@ export default class Room implements Party.Server {
     const order = active.map((x) => x.i);
     let cursor = this.state.currentDj === null ? -1 : order.indexOf(this.state.currentDj);
 
-    for (let n = 0; n < order.length; n++) {
+    for (let remaining = order.length; remaining > 0; remaining--) {
       cursor = (cursor + 1) % order.length;
       const slotIdx = order[cursor];
       const slot = this.state.djs[slotIdx];
@@ -281,7 +282,7 @@ export default class Room implements Party.Server {
         this.state.currentTrack = next;
         this.state.trackStartedAt = Date.now();
         this.state.votes = {};
-        const djUser = this.state.users[slot.userId!];
+        const djUser = findUser(this.state.users, slot.userId!);
         this.systemChat(`${djUser?.name ?? "?"} is spinning: ${next.title}`);
         return;
       }

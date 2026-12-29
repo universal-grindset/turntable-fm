@@ -3,7 +3,8 @@ import { Star, Share2, Shuffle, Settings, HelpCircle, Copy, Check } from "lucide
 import { MeBar } from "./MeBar";
 import { ConnStatus } from "./ConnStatus";
 import { RoomPicker } from "./RoomPicker";
-import { ROOMS, type RoomDef } from "../lib/rooms";
+import { ROOMS } from "../lib/rooms";
+import type { RoomDef } from "../lib/rooms";
 import { useNavigate } from "@tanstack/react-router";
 
 type Props = { room: RoomDef };
@@ -13,9 +14,8 @@ export function Header({ room }: Props) {
   const navigate = useNavigate();
 
   function copyLink() {
-    if (typeof navigator === "undefined") return;
-    const url = window.location.href;
-    navigator.clipboard?.writeText(url).then(() => {
+    const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
+    clipboard?.writeText(window.location.href).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     });

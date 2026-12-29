@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useStore } from "@tanstack/react-store";
 import { roomStore } from "../lib/store";
 import { Disc3, Music2, MessageCircle } from "lucide-react";
@@ -21,7 +22,6 @@ export function MobileTabs({ room, queue, chat }: Props) {
   useEffect(() => {
     if (tab !== "chat") setUnread((u) => u + 1);
     // intentional: only react to chatLen changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatLen]);
 
   useEffect(() => {

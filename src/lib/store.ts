@@ -1,4 +1,5 @@
 import { Store } from "@tanstack/store";
+import { findUser } from "./find-user";
 import { nanoid } from "nanoid";
 
 export type Track = {
@@ -198,7 +199,7 @@ export function rehydrateMe() {
     return;
   }
   set((s) => {
-    const me = { ...s.me, ...stored, points: s.users[stored.id]?.points ?? 0 };
+    const me = { ...s.me, ...stored, points: findUser(s.users, stored.id)?.points ?? 0 };
     return {
       ...s,
       me,
@@ -297,7 +298,7 @@ export function advance() {
   // -1 so the first iteration picks the first active DJ on fresh start.
   let cursor = s.currentDj === null ? -1 : order.indexOf(s.currentDj);
 
-  for (let n = 0; n < order.length; n++) {
+  for (let remaining = order.length; remaining > 0; remaining--) {
     cursor = (cursor + 1) % order.length;
     const slotIdx = order[cursor];
     const slot = s.djs[slotIdx];
@@ -314,7 +315,7 @@ export function advance() {
         lamesThisSpin: 0,
         awesomeBurstAt: null,
       }));
-      const djUser = s.users[slot.userId!];
+      const djUser = findUser(s.users, slot.userId!);
       pushChat(`${djUser?.name ?? "?"} is spinning: ${next.title}`, "spin", "system");
       return;
     }
@@ -366,7 +367,7 @@ export function vote(v: Exclude<Vote, null>) {
   castVote(roomStore.state.me.id, v);
 }
 
-export function addUser(u: Omit<User, "points"> & { points?: number }): string {
+export function addUser(u: Omit<User, "id" | "points"> & { id?: string; points?: number }): string {
   const id = u.id ?? nanoid(8);
   set((s) => ({
     ...s,

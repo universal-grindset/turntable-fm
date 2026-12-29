@@ -67,14 +67,11 @@ export const Route = createFileRoute("/api/aidj")({
         const count = body.count ?? 3;
         const recent = body.recentTitles ?? [];
 
-        const swiftKey = typeof process !== "undefined" ? process.env?.SWIFTROUTER_API_KEY : undefined;
-        const swiftBase =
-          (typeof process !== "undefined" && process.env?.SWIFTROUTER_BASE_URL) ||
-          "https://api.swiftrouter.com/v1";
-        const swiftModel =
-          (typeof process !== "undefined" && process.env?.SWIFTROUTER_MODEL) ||
-          "claude-haiku-4-5";
-        const anthroKey = typeof process !== "undefined" ? process.env?.ANTHROPIC_API_KEY : undefined;
+        const env = typeof process !== "undefined" ? process.env : undefined;
+        const swiftKey = env?.SWIFTROUTER_API_KEY;
+        const swiftBase = env?.SWIFTROUTER_BASE_URL || "https://api.swiftrouter.com/v1";
+        const swiftModel = env?.SWIFTROUTER_MODEL || "claude-haiku-4-5";
+        const anthroKey = env?.ANTHROPIC_API_KEY;
 
         const heuristic = (): number[] => {
           const recentSet = new Set(recent.map((t) => t.toLowerCase()));
@@ -92,7 +89,7 @@ export const Route = createFileRoute("/api/aidj")({
         if (swiftKey) {
           try {
             const openai = new OpenAI({ apiKey: swiftKey, baseURL: swiftBase });
-            const completion = await openai.chat.completions.create({
+            const completion: Partial<OpenAI.Chat.ChatCompletion> = await openai.chat.completions.create({
               model: swiftModel,
               messages: [{ role: "user", content: prompt }],
               max_tokens: 256,

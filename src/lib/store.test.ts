@@ -42,6 +42,21 @@ function reset() {
 describe("room store", () => {
   beforeEach(reset);
 
+  it("assigns an ID when adding a user without one", () => {
+    const id = addUser({ name: "guest", color: "#fff", avatar: "/a.png" });
+    expect(id).toHaveLength(8);
+    expect(roomStore.state.users[id]).toMatchObject({ id, name: "guest", points: 0 });
+  });
+
+  it("wraps past empty queues and keeps the spin message for a missing DJ", () => {
+    botJoin("departed", [DEMO_TRACKS[0], DEMO_TRACKS[1]]);
+    botJoin("waiting");
+    advance();
+    advance();
+    expect(roomStore.state.currentTrack).toEqual(DEMO_TRACKS[1]);
+    expect(roomStore.state.chat.at(-1)?.text).toBe(`? is spinning: ${DEMO_TRACKS[1].title}`);
+  });
+
   it("joins an empty DJ slot when I step up", () => {
     expect(roomStore.state.djs.every((d) => d.userId === null)).toBe(true);
     joinAsDj();

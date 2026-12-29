@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { findUser } from "../lib/find-user";
 import { useStore } from "@tanstack/react-store";
 import {
   roomStore,
@@ -71,7 +72,7 @@ export function BotLoop() {
       const s = roomStore.state;
       for (const slot of s.djs) {
         if (!slot.userId) continue;
-        const user = s.users[slot.userId];
+        const user = findUser(s.users, slot.userId);
         if (!user?.isBot) continue;
         if (slot.queue.length < 2) botRestockQueue(slot.userId);
       }
